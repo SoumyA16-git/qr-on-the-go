@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QR On The Go</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <svg class="brand-icon" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <rect x="1.5" y="1.5" width="5" height="5" stroke="currentColor" stroke-width="1.5" />
+          <rect x="3.5" y="3.5" width="1" height="1" fill="currentColor" />
+          <rect x="9.5" y="1.5" width="5" height="5" stroke="currentColor" stroke-width="1.5" />
+          <rect x="11.5" y="3.5" width="1" height="1" fill="currentColor" />
+          <rect x="1.5" y="9.5" width="5" height="5" stroke="currentColor" stroke-width="1.5" />
+          <rect x="3.5" y="11.5" width="1" height="1" fill="currentColor" />
+          <rect x="9" y="9" width="2.2" height="2.2" fill="currentColor" />
+          <rect x="12.8" y="9" width="2.2" height="2.2" fill="currentColor" />
+          <rect x="10.9" y="10.9" width="2.2" height="2.2" fill="currentColor" />
+          <rect x="9" y="12.8" width="2.2" height="2.2" fill="currentColor" />
+          <rect x="12.8" y="12.8" width="2.2" height="2.2" fill="currentColor" />
+        </svg>
+        <h1 class="brand-title">QR On The Go</h1>
+      </div>
+      <button
+        id="settings-toggle"
+        class="icon-btn"
+        type="button"
+        aria-label="Settings"
+        aria-expanded="false"
+        aria-controls="settings-panel"
+        title="Settings"
+      >
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path
+            d="M6.6 1.8h2.8l.4 1.6c.4.1.8.3 1.1.5l1.5-.6 1.4 2.4-1.1 1.1c.1.4.1.8 0 1.2l1.1 1.1-1.4 2.4-1.5-.6c-.3.2-.7.4-1.1.5l-.4 1.6H6.6l-.4-1.6c-.4-.1-.8-.3-1.1-.5l-1.5.6-1.4-2.4 1.1-1.1c-.1-.4-.1-.8 0-1.2L2.2 5.7l1.4-2.4 1.5.6c.3-.2.7-.4 1.1-.5l.4-1.6Z"
+            stroke="currentColor"
+            stroke-width="1.25"
+            stroke-linejoin="round"
+          />
+          <circle cx="8" cy="8" r="2" stroke="currentColor" stroke-width="1.25" />
+        </svg>
+      </button>
+    </header>
+
+    <section id="settings-panel" class="settings-panel" hidden aria-label="Quick settings">
+      <div class="settings-row">
+        <label class="settings-label" for="setting-auto-generate">Auto-generate on Ctrl+C</label>
+        <input id="setting-auto-generate" class="toggle-input" type="checkbox" />
+      </div>
+
+      <div class="settings-row">
+        <label class="settings-label" for="setting-auto-open">Auto-open side panel</label>
+        <input id="setting-auto-open" class="toggle-input" type="checkbox" />
+      </div>
+
+      <div class="settings-row">
+        <div class="settings-label-group">
+          <label class="settings-label" for="setting-site-selection">Enable text selection on this site</label>
+          <span id="site-host-hint" class="settings-sublabel">Unavailable on this page</span>
+        </div>
+        <input id="setting-site-selection" class="toggle-input" type="checkbox" disabled />
+      </div>
+
+      <div class="settings-row settings-row-stacked">
+        <span class="settings-label">Theme</span>
+        <div class="segmented" role="group" aria-label="Theme">
+          <button type="button" class="seg-btn" data-theme="system">System</button>
+          <button type="button" class="seg-btn" data-theme="light">Light</button>
+          <button type="button" class="seg-btn" data-theme="dark">Dark</button>
+        </div>
+      </div>
+
+      <div class="settings-row settings-row-stacked">
+        <span class="settings-label">QR error correction</span>
+        <div class="segmented" role="group" aria-label="QR error correction">
+          <button type="button" class="seg-btn" data-ecc="L">L</button>
+          <button type="button" class="seg-btn" data-ecc="M">M</button>
+          <button type="button" class="seg-btn" data-ecc="Q">Q</button>
+          <button type="button" class="seg-btn" data-ecc="H">H</button>
+        </div>
+      </div>
+
+      <div class="settings-footer">
+        <button id="reset-settings" class="text-btn" type="button">Reset settings</button>
+      </div>
+    </section>
+
+    <main class="main">
+      <section class="input-section">
+        <div class="input-header">
+          <label class="section-label" for="qr-input">Text or URL</label>
+          <div class="input-meta">
+            <span id="char-count" class="char-count">0 chars</span>
+            <button id="clear-btn" class="text-btn" type="button" disabled>Clear</button>
+          </div>
+        </div>
+        <textarea
+          id="qr-input"
+          class="qr-textarea"
+          rows="2"
+          spellcheck="false"
+          placeholder="Select text on a page and press Ctrl+C, or enter text here"
+        ></textarea>
+      </section>
+
+      <section class="preview-section" aria-label="QR code preview">
+        <div class="qr-frame" id="qr-frame">
+          <canvas id="qr-canvas" class="qr-canvas" width="256" height="256" hidden></canvas>
+          <p id="empty-state" class="state-message">Select text and press Ctrl+C, or enter text above.</p>
+          <p id="error-state" class="state-message state-error" hidden>Content exceeds QR capacity.</p>
+        </div>
+      </section>
+
+      <section class="actions-section" aria-label="QR actions">
+        <button id="download-btn" class="btn btn-primary" type="button" disabled>Download PNG</button>
+        <div class="actions-row">
+          <button id="copy-image-btn" class="btn btn-secondary" type="button" disabled>Copy QR Image</button>
+          <button id="copy-text-btn" class="btn btn-secondary" type="button" disabled>Copy Text</button>
+        </div>
+      </section>
+
+      <p id="feedback-bar" class="feedback-bar" role="status" aria-live="polite"></p>
+    </main>
+
+    <footer class="footer">
+      <label class="footer-toggle" for="footer-auto-generate">
+        <input id="footer-auto-generate" class="toggle-input toggle-input-sm" type="checkbox" />
+        <span>Auto-generate on Ctrl+C</span>
+      </label>
+      <span id="shortcut-hint" class="shortcut-hint">Alt+Q</span>
+    </footer>
+  </div>
+
+  <script src="../lib/qrcode.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

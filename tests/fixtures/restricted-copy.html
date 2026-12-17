@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>QR On The Go - Restricted Copy Fixture</title>
+</head>
+<body>
+  <h1>Restricted Copy &amp; Right-Click Fixture</h1>
+  <p id="restricted-target">TRACKING-DELHIVERY-55443322</p>
+  <p id="copy-status">Copy events blocked by page script.</p>
+
+  <script>
+    document.addEventListener('contextmenu', function (e) {
+      e.preventDefault();
+    });
+    document.addEventListener('copy', function (e) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if (e.clipboardData) {
+        e.clipboardData.setData('text/plain', 'BLOCKED_BY_SITE');
+      }
+      document.getElementById('copy-status').textContent = 'Page copy handler intercepted copy event';
+    }, true);
+    window.addEventListener('keydown', function (e) {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'c') {
+        e.preventDefault();
+      }
+    });
+  </script>
+</body>
+</html>

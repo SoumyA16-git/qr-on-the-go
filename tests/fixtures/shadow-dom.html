@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>QR On The Go - Shadow DOM Fixture</title>
+</head>
+<body>
+  <h1>Open Shadow DOM Fixture</h1>
+  <div id="host"></div>
+  <script>
+    const host = document.getElementById('host');
+    const shadow = host.attachShadow({ mode: 'open' });
+    const p = document.createElement('p');
+    p.id = 'shadow-paragraph';
+    p.textContent = 'SHADOW-DOM-TEXT-7788';
+    const input = document.createElement('input');
+    input.id = 'shadow-input';
+    input.type = 'text';
+    input.value = 'SHADOW-INPUT-9900';
+    shadow.appendChild(p);
+    shadow.appendChild(input);
+  </script>
+</body>
+</html>

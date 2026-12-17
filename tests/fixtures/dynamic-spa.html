@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>QR On The Go - Dynamic SPA Fixture</title>
+</head>
+<body>
+  <h1>Dynamic SPA Fixture</h1>
+  <div id="mount">Loading...</div>
+  <button id="render-btn" type="button">Render New Item</button>
+  <script>
+    const mount = document.getElementById('mount');
+    setTimeout(() => {
+      mount.textContent = 'DYNAMIC-SPA-TOKEN-31415';
+    }, 50);
+    document.getElementById('render-btn').addEventListener('click', () => {
+      const p = document.createElement('p');
+      p.id = 'late-node';
+      p.textContent = 'UPDATED-SPA-NODE-27182';
+      mount.replaceChildren(p);
+    });
+  </script>
+</body>
+</html>
