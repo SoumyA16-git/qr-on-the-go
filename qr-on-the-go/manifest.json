@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "QR On The Go",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Instantly convert selected webpage text into a scannable QR code in Chrome's Side Panel. Completely offline and private.",
   "minimum_chrome_version": "116",
   "permissions": [

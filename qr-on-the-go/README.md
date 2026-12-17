@@ -30,10 +30,11 @@ Zero build tools, zero external dependencies, and zero internet access required 
 
 - Open the Side Panel anytime via the toolbar icon or `Alt+Q`.
 - Type or paste any text, URL, tracking/AWB number, phone number, multiline text, or Unicode text.
-- **Download PNG**: Exports a crisp, black-on-white `1024 x 1024` pixel PNG with a 4-module quiet zone.
-- **Copy QR Image**: Copies the `1024 x 1024` PNG directly to the clipboard.
+- **Download QR PNG**: Exports a crisp, black-on-white `1024 x 1024` pixel QR PNG with a 4-module quiet zone.
+- **Copy QR Image**: Copies the `1024 x 1024` QR PNG directly to the clipboard.
+- **Barcode (Code 128)**: Automatically generates a crisp Code 128 barcode directly below the QR code for single-line printable ASCII inputs up to 64 characters (with Code C optimization for numeric runs), with dedicated **Download** (`1024 x 320` PNG) and **Copy** buttons. For multiline, non-ASCII Unicode, or longer inputs, the barcode is hidden with a brief note while the QR code continues working normally.
 - **Copy Text**: Copies the exact input text to the clipboard.
-- **Clear**: Clears the current input, QR preview, and session state.
+- **Clear**: Clears the current input, QR/barcode previews, and session state.
 
 ### Quick Settings (Gear Icon)
 
@@ -51,6 +52,7 @@ Zero build tools, zero external dependencies, and zero internet access required 
 - `content/selection-utils.js` & `content/content-script.js`: Capture-phase DOM selection reader and sensitive-field filter.
 - `sidepanel/index.html`, `styles.css`, `app.js`: Native Side Panel UI and 1024x1024 PNG exporter.
 - `lib/qrcode.min.js`: Self-contained offline ISO/IEC 18004 QR encoder (Versions 1–40, L/M/Q/H, Numeric/Alphanumeric/UTF-8 Byte).
+- `lib/barcode.min.js`: Self-contained offline ISO/IEC 15417 Code 128 barcode encoder (Code B/C optimization, printable ASCII up to 64 chars).
 
 ## Known Limitations
 

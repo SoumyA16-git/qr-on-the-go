@@ -115,8 +115,22 @@
         </div>
       </section>
 
+      <section id="barcode-section" class="barcode-section" aria-label="Barcode preview" hidden>
+        <div class="barcode-header">
+          <span class="section-label">Barcode (Code 128)</span>
+          <div class="barcode-actions">
+            <button id="download-barcode-btn" class="mini-btn" type="button" disabled>Download</button>
+            <button id="copy-barcode-btn" class="mini-btn" type="button" disabled>Copy</button>
+          </div>
+        </div>
+        <div class="barcode-frame" id="barcode-frame">
+          <canvas id="barcode-canvas" class="barcode-canvas" width="512" height="120" hidden></canvas>
+          <p id="barcode-note" class="state-message" hidden>Barcode supports single-line ASCII up to 64 chars.</p>
+        </div>
+      </section>
+
       <section class="actions-section" aria-label="QR actions">
-        <button id="download-btn" class="btn btn-primary" type="button" disabled>Download PNG</button>
+        <button id="download-btn" class="btn btn-primary" type="button" disabled>Download QR PNG</button>
         <div class="actions-row">
           <button id="copy-image-btn" class="btn btn-secondary" type="button" disabled>Copy QR Image</button>
           <button id="copy-text-btn" class="btn btn-secondary" type="button" disabled>Copy Text</button>
@@ -136,6 +150,7 @@
   </div>
 
   <script src="../lib/qrcode.min.js"></script>
+  <script src="../lib/barcode.min.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

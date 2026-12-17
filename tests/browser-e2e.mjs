@@ -387,10 +387,58 @@ async function main() {
     }`);
     await waitFor(() => panelClient.evalExpr(`!document.getElementById('qr-canvas').hidden && !document.getElementById('download-btn').disabled`));
 
-    // Switch to Dark theme and verify QR frame stays white (#ffffff)
+    // Switch to Dark theme and verify QR frame stays white (#ffffff) and Unicode disables barcode with note
     await panelClient.evalExpr(`document.querySelector('[data-theme="dark"]').click()`);
     const frameBg = await panelClient.evalExpr(`getComputedStyle(document.getElementById('qr-frame')).backgroundColor`);
     assert.strictEqual(frameBg, 'rgb(255, 255, 255)', 'QR preview frame must remain pure white in dark mode');
+    const unicodeBarcodeState = await panelClient.evalExpr(`({
+      sectionHidden: document.getElementById('barcode-section').hidden,
+      canvasHidden: document.getElementById('barcode-canvas').hidden,
+      noteHidden: document.getElementById('barcode-note').hidden,
+      dlDisabled: document.getElementById('download-barcode-btn').disabled,
+      cpDisabled: document.getElementById('copy-barcode-btn').disabled
+    })`);
+    assert.deepStrictEqual(unicodeBarcodeState, {
+      sectionHidden: false,
+      canvasHidden: true,
+      noteHidden: false,
+      dlDisabled: true,
+      cpDisabled: true
+    });
+
+    // Single-line ASCII tracking ID renders white Code 128 barcode in dark mode + decodes via PNG decoder
+    const barcodePayload = 'AWB-9876543210-IN';
+    await panelClient.evalExpr(`{
+      const inp = document.getElementById('qr-input');
+      inp.value = ${JSON.stringify(barcodePayload)};
+      inp.dispatchEvent(new Event('input', { bubbles: true }));
+    }`);
+    await waitFor(() => panelClient.evalExpr(`!document.getElementById('barcode-canvas').hidden && !document.getElementById('download-barcode-btn').disabled`));
+    const barcodeBg = await panelClient.evalExpr(`getComputedStyle(document.getElementById('barcode-frame')).backgroundColor`);
+    assert.strictEqual(barcodeBg, 'rgb(255, 255, 255)', 'Barcode preview frame must remain pure white in dark mode');
+
+    const bcPngB64 = await panelClient.evalExpr(`
+      new Promise((resolve) => {
+        const bc = window.BarcodeEncoder.encode(document.getElementById('qr-input').value);
+        const c = document.createElement('canvas');
+        window.BarcodeEncoder.renderToCanvas(c, bc, { widthPx: 1024, heightPx: 320, quietModules: 10, padY: 36 });
+        resolve(c.toDataURL('image/png').split(',')[1]);
+      })
+    `);
+    const tmpBcPng = path.join(os.tmpdir(), 'barcode-on-the-go-test.png');
+    fs.writeFileSync(tmpBcPng, Buffer.from(bcPngB64, 'base64'));
+    const decodedBc = execFileSync('python', [path.join(__dirname, 'barcode_png_decoder.py'), tmpBcPng], { encoding: 'utf8' });
+    fs.unlinkSync(tmpBcPng);
+    assert(decodedBc.includes(`'text': '${barcodePayload}'`), 'Decoded Code 128 PNG must match input verbatim');
+    console.log('PASS: Code 128 barcode rendered below QR, dark mode white surface, and PNG decoded:', decodedBc.trim());
+
+    // Restore testPayload for QR 1024x1024 PNG check
+    await panelClient.evalExpr(`{
+      const inp = document.getElementById('qr-input');
+      inp.value = ${JSON.stringify(testPayload)};
+      inp.dispatchEvent(new Event('input', { bubbles: true }));
+    }`);
+    await waitFor(() => panelClient.evalExpr(`!document.getElementById('qr-canvas').hidden && document.getElementById('barcode-canvas').hidden`));
 
     // Generate 1024x1024 PNG directly via sidepanel's QREncoder and decode with Python decoder
     const pngBase64 = await panelClient.evalExpr(`
@@ -411,8 +459,8 @@ async function main() {
 
     // Clear action
     await panelClient.evalExpr(`document.getElementById('clear-btn').click()`);
-    await waitFor(() => panelClient.evalExpr(`!document.getElementById('empty-state').hidden && document.getElementById('qr-input').value === ''`));
-    console.log('PASS: Clear button resets input and shows empty state');
+    await waitFor(() => panelClient.evalExpr(`!document.getElementById('empty-state').hidden && document.getElementById('qr-input').value === '' && document.getElementById('barcode-section').hidden`));
+    console.log('PASS: Clear button resets input, hides barcode section, and shows empty state');
 
     // Session restore on panel reload (simulating reopening panel / SW restart)
     await panelClient.evalExpr(`{

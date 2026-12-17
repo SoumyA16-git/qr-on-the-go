@@ -21,6 +21,7 @@
   var activeSiteHost = '';
   var currentText = '';
   var currentQr = null;
+  var currentBarcode = null;
   var debounceTimer = null;
   var feedbackTimer = null;
   var lastRemoteUpdatedAt = 0;
@@ -45,6 +46,13 @@
   var qrCanvas = document.getElementById('qr-canvas');
   var emptyStateEl = document.getElementById('empty-state');
   var errorStateEl = document.getElementById('error-state');
+
+  var barcodeSection = document.getElementById('barcode-section');
+  var barcodeFrame = document.getElementById('barcode-frame');
+  var barcodeCanvas = document.getElementById('barcode-canvas');
+  var barcodeNoteEl = document.getElementById('barcode-note');
+  var downloadBarcodeBtn = document.getElementById('download-barcode-btn');
+  var copyBarcodeBtn = document.getElementById('copy-barcode-btn');
 
   var downloadBtn = document.getElementById('download-btn');
   var copyImageBtn = document.getElementById('copy-image-btn');
@@ -109,10 +117,45 @@
   function updateActionButtons() {
     var hasText = currentText.length > 0;
     var hasValidQr = Boolean(currentQr);
+    var hasValidBarcode = Boolean(currentBarcode);
     clearBtn.disabled = !hasText;
     copyTextBtn.disabled = !hasText;
     downloadBtn.disabled = !hasValidQr;
     copyImageBtn.disabled = !hasValidQr;
+    downloadBarcodeBtn.disabled = !hasValidBarcode;
+    copyBarcodeBtn.disabled = !hasValidBarcode;
+  }
+
+  function renderBarcode(text) {
+    if (!text || text.trim().length === 0 || !window.BarcodeEncoder) {
+      currentBarcode = null;
+      barcodeSection.hidden = true;
+      barcodeCanvas.hidden = true;
+      barcodeNoteEl.hidden = true;
+      barcodeFrame.classList.remove('has-barcode');
+      return;
+    }
+
+    barcodeSection.hidden = false;
+    try {
+      var bc = window.BarcodeEncoder.encode(text);
+      currentBarcode = bc;
+      window.BarcodeEncoder.renderToCanvas(barcodeCanvas, bc, {
+        widthPx: 600,
+        heightPx: 120,
+        quietModules: 10,
+        padY: 12
+      });
+      barcodeNoteEl.hidden = true;
+      barcodeCanvas.hidden = false;
+      barcodeFrame.classList.add('has-barcode');
+    } catch (err) {
+      currentBarcode = null;
+      barcodeCanvas.hidden = true;
+      barcodeNoteEl.textContent = 'Barcode supports single-line ASCII up to 64 chars.';
+      barcodeNoteEl.hidden = false;
+      barcodeFrame.classList.remove('has-barcode');
+    }
   }
 
   function renderQr(text) {
@@ -125,6 +168,7 @@
       errorStateEl.hidden = true;
       emptyStateEl.hidden = false;
       qrFrame.classList.remove('has-qr');
+      renderBarcode('');
       updateActionButtons();
       return;
     }
@@ -150,6 +194,7 @@
       showFeedback('Content exceeds QR capacity.', true);
     }
 
+    renderBarcode(text);
     updateActionButtons();
   }
 
@@ -189,6 +234,27 @@
     window.QREncoder.renderToCanvas(exportCanvas, currentQr, {
       sizePx: 1024,
       quietModules: 4
+    });
+    exportCanvas.toBlob(function (blob) {
+      if (!blob) {
+        callback(new Error('PNG_ENCODE_FAILED'));
+        return;
+      }
+      callback(null, blob);
+    }, 'image/png');
+  }
+
+  function createExportBarcodeBlob(callback) {
+    if (!currentBarcode || !window.BarcodeEncoder) {
+      callback(new Error('NO_BARCODE'));
+      return;
+    }
+    var exportCanvas = document.createElement('canvas');
+    window.BarcodeEncoder.renderToCanvas(exportCanvas, currentBarcode, {
+      widthPx: 1024,
+      heightPx: 320,
+      quietModules: 10,
+      padY: 36
     });
     exportCanvas.toBlob(function (blob) {
       if (!blob) {
@@ -330,6 +396,47 @@
       .catch(function () {
         showFeedback('Unable to copy text.', true);
       });
+  });
+
+  downloadBarcodeBtn.addEventListener('click', function () {
+    createExportBarcodeBlob(function (err, blob) {
+      if (err || !blob) {
+        showFeedback('Unable to export barcode PNG.', true);
+        return;
+      }
+      var url = URL.createObjectURL(blob);
+      var link = document.createElement('a');
+      link.href = url;
+      link.download = 'barcode-on-the-go.png';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setTimeout(function () {
+        URL.revokeObjectURL(url);
+      }, 1000);
+      showFeedback('Barcode downloaded.');
+    });
+  });
+
+  copyBarcodeBtn.addEventListener('click', function () {
+    createExportBarcodeBlob(function (err, blob) {
+      if (err || !blob) {
+        showFeedback('Unable to copy barcode image.', true);
+        return;
+      }
+      if (!navigator.clipboard || typeof ClipboardItem === 'undefined') {
+        showFeedback('Clipboard image copy unavailable.', true);
+        return;
+      }
+      navigator.clipboard
+        .write([new ClipboardItem({ 'image/png': blob })])
+        .then(function () {
+          showFeedback('Barcode copied.');
+        })
+        .catch(function () {
+          showFeedback('Unable to copy barcode image.', true);
+        });
+    });
   });
 
   settingsToggleBtn.addEventListener('click', function () {

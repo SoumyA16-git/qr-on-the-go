@@ -2,6 +2,7 @@
 
 const assert = require('assert');
 const QREncoder = require('../qr-on-the-go/lib/qrcode.min.js');
+const BarcodeEncoder = require('../qr-on-the-go/lib/barcode.min.js');
 const SelectionUtils = require('../qr-on-the-go/content/selection-utils.js');
 
 let passed = 0;
@@ -152,6 +153,19 @@ test('extractSelectionText handles input, shadow input, window selection, and se
     text: '  Line 1\nLine 2  ',
     blockedSensitive: false
   });
+});
+
+test('BarcodeEncoder encodes single-line ASCII, uses Code C for digits, and rejects multiline/Unicode/>64 chars', () => {
+  const awb = BarcodeEncoder.encode('AWB-1234567890');
+  assert.strictEqual(awb.format, 'CODE128');
+  assert(awb.symbols.includes(99), 'Mixed AWB with 10 digits should switch to Code C');
+
+  const pureDigits = BarcodeEncoder.encode('987654321012');
+  assert.strictEqual(pureDigits.symbols[0], 105, 'Even numeric string should start in Code C');
+
+  assert.throws(() => BarcodeEncoder.encode('Line1\nLine2'), (err) => err.code === 'MULTILINE');
+  assert.throws(() => BarcodeEncoder.encode('नमस्ते'), (err) => err.code === 'NON_ASCII');
+  assert.throws(() => BarcodeEncoder.encode('A'.repeat(65)), (err) => err.code === 'TOO_LONG');
 });
 
 console.log(`\nTotal passed: ${passed}`);

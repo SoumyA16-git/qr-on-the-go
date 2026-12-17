@@ -138,6 +138,7 @@ body {
 
 .icon-btn:focus-visible,
 .btn:focus-visible,
+.mini-btn:focus-visible,
 .text-btn:focus-visible,
 .seg-btn:focus-visible,
 .qr-textarea:focus-visible,
@@ -383,7 +384,7 @@ body {
 
 .qr-frame {
   width: 100%;
-  max-width: 224px;
+  max-width: 210px;
   aspect-ratio: 1 / 1;
   padding: 6px;
   border: 1px solid var(--border);
@@ -408,6 +409,84 @@ body {
 }
 
 .qr-canvas[hidden] {
+  display: none;
+}
+
+/* Barcode Preview */
+.barcode-section {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.barcode-section[hidden] {
+  display: none;
+}
+
+.barcode-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.barcode-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.mini-btn {
+  padding: 2px 7px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background-color: var(--surface);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 500;
+  cursor: pointer;
+  line-height: 1.35;
+}
+
+.mini-btn:hover:not(:disabled) {
+  background-color: var(--bg-hover);
+  border-color: var(--border-strong);
+}
+
+.mini-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.barcode-frame {
+  width: 100%;
+  min-height: 64px;
+  padding: 8px 6px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background-color: var(--bg-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.barcode-frame.has-barcode {
+  background-color: #ffffff;
+  border-color: var(--border);
+}
+
+.barcode-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 72px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.barcode-canvas[hidden] {
   display: none;
 }
 
